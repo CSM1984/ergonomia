@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ErgoMaster Pro - Avaliação Ergonômica Profissional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #0A2647;
+            --secondary: #144272;
+            --accent: #FF6B35;
+            --success: #52B788;
+            --warning: #FFB703;
+            --danger: #E63946;
+            --bg-dark: #06141F;
+            --bg-light: #F0F4F8;
+            --text-light: #E8EDF2;
+            --text-dark: #2C3E50;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: rgba(10, 38, 71, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary) 50%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(82, 183, 136, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(10, 38, 71, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(255, 107, 53, 0.5);
+        }
+
+        .subtitle {
+            color: var(--accent);
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .method-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .method-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 3px solid transparent;
+            box-shadow: 0 10px 30px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .method-card:hover::before {
+            left: 100%;
+        }
+
+        .method-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 50px var(--shadow);
+        }
+
+        .method-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
+        }
+
+        .method-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .method-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .method-description {
+            font-size: 1rem;
+            color: var(--text-dark);
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .assessment-container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px var(--shadow);
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .assessment-container.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--accent);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(10, 38, 71, 0.2);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Rajdhani', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, #E85D04 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 53, 0.6);
+        }
+
+        .result-container {
+            margin-top: 40px;
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(10, 38, 71, 0.05) 0%, rgba(255, 107, 53, 0.05) 100%);
+            border-radius: 15px;
+            border-left: 5px solid var(--accent);
+            display: none;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'IBM Plex Mono', monospace;
+            margin: 20px 0;
+            text-align: center;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-level {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .level-low {
+            background: var(--success);
+            color: white;
+        }
+
+        .level-medium {
+            background: var(--warning);
+            color: white;
+        }
+
+        .level-high {
+            background: var(--accent);
+            color: white;
+        }
+
+        .level-very-high {
+            background: var(--danger);
+            color: white;
+        }
+
+        .result-description {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-top: 20px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-box {
+            background: rgba(10, 38, 71, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            margin: 15px 0;
+        }
+
+        .info-box strong {
+            color: var(--accent);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            margin-top: 60px;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Modal de Relatório */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 3% auto;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--accent);
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(20, 66, 114, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(20, 66, 114, 0.6);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #2D6A4F 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(82, 183, 136, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(82, 183, 136, 0.6);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Estilos para impressão do relatório */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        .print-report {
+            display: none;
+            background: white;
+            padding: 40px;
+            color: black;
+        }
+
+        .print-report.active {
+            display: block;
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .report-header p {
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        .report-section {
+            margin: 30px 0;
+            page-break-inside: avoid;
+        }
+
+        .report-section h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent);
+            padding-left: 15px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .report-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .report-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .report-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .report-signature {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .report-signature-line {
+            border-top: 2px solid black;
+            width: 300px;
+            margin: 60px auto 10px;
+        }
+
+        .back-btn {
+            margin-bottom: 30px;
+            background: var(--secondary);
+            color: white;
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .method-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .result-score {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ ERGOMASTER PRO ⚡</h1>
+            <p class="subtitle">Sistema Profissional de Avaliação Ergonômica</p>
+        </header>
+
+        <!-- Seletor de Métodos -->
+        <div id="methodSelector" class="method-selector">
+            <div class="method-card" onclick="selectMethod('reba')">
+                <span class="method-icon">🧍</span>
+                <h3 class="method-title">REBA</h3>
+                <p class="method-description">Avaliação Rápida de Corpo Inteiro para análise de posturas de trabalho</p>
+            </div>
+
+            <div class="method-card" onclick="selectMethod('rula')">
+                <span class="method-icon">💪</span>
+                <h3 class="method-title">RULA</h3>
+                <p class="method-description">Avaliação de Membros Superiores para trabalhos repetitivos</p>
+            </div>
+
+            <div class="method-card" onclick="selectMethod('niosh')">
+                <span class="method-icon">📦</span>
+                <h3 class="method-title">NIOSH</h3>
+                <p class="method-description">Equação para Levantamento de Cargas e análise de manuseio</p>
+            </div>
+
+            <div class="method-card" onclick="selectMethod('couto')">
+                <span class="method-icon">✅</span>
+                <h3 class="method-title">Checklist Couto</h3>
+                <p class="method-description">Avaliação simplificada de risco ergonômico para DORT/LER</p>
+            </div>
+        </div>
+
+        <!-- Container REBA -->
+        <div id="rebaContainer" class="assessment-container">
+            <button class="btn back-btn" onclick="backToMenu()">← Voltar ao Menu</button>
+            <h2 class="section-title">Avaliação REBA - Rapid Entire Body Assessment</h2>
+            
+            <form id="rebaForm">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Pescoço:</label>
+                        <select id="rebaNeck">
+                            <option value="1">0-20° flexão (1 ponto)</option>
+                            <option value="2">>20° flexão ou extensão (2 pontos)</option>
+                            <option value="3">Torção ou inclinação lateral (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tronco:</label>
+                        <select id="rebaTrunk">
+                            <option value="1">Ereto (1 ponto)</option>
+                            <option value="2">0-20° flexão / 0-20° extensão (2 pontos)</option>
+                            <option value="3">20-60° flexão (3 pontos)</option>
+                            <option value="4">>60° flexão (4 pontos)</option>
+                            <option value="5">Torção ou inclinação lateral (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pernas:</label>
+                        <select id="rebaLegs">
+                            <option value="1">Sentado, andando ou em pé com suporte bilateral (1 ponto)</option>
+                            <option value="2">Em pé com suporte unilateral (2 pontos)</option>
+                            <option value="3">Flexão de joelhos 30-60° (+1)</option>
+                            <option value="4">Flexão de joelhos >60° (+2)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Braço:</label>
+                        <select id="rebaUpperArm">
+                            <option value="1">0-20° (1 ponto)</option>
+                            <option value="2">20-45° flexão/extensão (2 pontos)</option>
+                            <option value="3">45-90° flexão (3 pontos)</option>
+                            <option value="4">>90° flexão (4 pontos)</option>
+                            <option value="5">Ombro elevado ou rotação (+1)</option>
+                            <option value="6">Braço abduzido (+1)</option>
+                            <option value="7">Apoio ou postura favorável (-1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Antebraço:</label>
+                        <select id="rebaLowerArm">
+                            <option value="1">60-100° flexão (1 ponto)</option>
+                            <option value="2">0-60° ou >100° flexão (2 pontos)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Punho:</label>
+                        <select id="rebaWrist">
+                            <option value="1">0-15° flexão/extensão (1 ponto)</option>
+                            <option value="2">>15° flexão/extensão (2 pontos)</option>
+                            <option value="3">Torção ou desvio (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Carga/Força:</label>
+                        <select id="rebaLoad">
+                            <option value="0">< 5 kg (0 pontos)</option>
+                            <option value="1">5-10 kg (1 ponto)</option>
+                            <option value="2">10+ kg (2 pontos)</option>
+                            <option value="3">Força súbita ou rápida (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Atividade:</label>
+                        <select id="rebaActivity">
+                            <option value="0">Nenhuma condição especial (0)</option>
+                            <option value="1">Postura estática >1 min (+1)</option>
+                            <option value="2">Movimentos repetitivos >4x/min (+1)</option>
+                            <option value="3">Mudanças posturais importantes (+1)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="calculateREBA()" style="width: 100%; margin-top: 30px;">
+                    🔬 CALCULAR REBA
+                </button>
+            </form>
+
+            <div id="rebaResult" class="result-container"></div>
+        </div>
+
+        <!-- Container RULA -->
+        <div id="rulaContainer" class="assessment-container">
+            <button class="btn back-btn" onclick="backToMenu()">← Voltar ao Menu</button>
+            <h2 class="section-title">Avaliação RULA - Rapid Upper Limb Assessment</h2>
+            
+            <form id="rulaForm">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Braço:</label>
+                        <select id="rulaUpperArm">
+                            <option value="1">20° extensão a 20° flexão (1)</option>
+                            <option value="2">20-45° flexão ou >20° extensão (2)</option>
+                            <option value="3">45-90° flexão (3)</option>
+                            <option value="4">>90° flexão (4)</option>
+                            <option value="5">Ombro elevado (+1)</option>
+                            <option value="6">Braço abduzido (+1)</option>
+                            <option value="7">Braço apoiado (-1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Antebraço:</label>
+                        <select id="rulaLowerArm">
+                            <option value="1">60-100° flexão (1)</option>
+                            <option value="2">< 60° ou >100° flexão (2)</option>
+                            <option value="3">Cruzando linha média ou fora do corpo (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Punho:</label>
+                        <select id="rulaWrist">
+                            <option value="1">Posição neutra (1)</option>
+                            <option value="2">0-15° flexão/extensão (2)</option>
+                            <option value="3">>15° flexão/extensão (3)</option>
+                            <option value="4">Desvio radial/ulnar (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rotação do Punho:</label>
+                        <select id="rulaWristTwist">
+                            <option value="1">Posição média (1)</option>
+                            <option value="2">Em rotação extrema (2)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pescoço:</label>
+                        <select id="rulaNeck">
+                            <option value="1">0-10° flexão (1)</option>
+                            <option value="2">10-20° flexão (2)</option>
+                            <option value="3">>20° flexão (3)</option>
+                            <option value="4">Extensão (4)</option>
+                            <option value="5">Torção ou inclinação (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tronco:</label>
+                        <select id="rulaTrunk">
+                            <option value="1">Sentado, bem apoiado (1)</option>
+                            <option value="2">0-20° flexão (2)</option>
+                            <option value="3">20-60° flexão (3)</option>
+                            <option value="4">>60° flexão (4)</option>
+                            <option value="5">Torção ou inclinação (+1)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pernas:</label>
+                        <select id="rulaLegs">
+                            <option value="1">Pernas e pés bem apoiados (1)</option>
+                            <option value="2">Pernas e pés não apoiados (2)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Força/Carga:</label>
+                        <select id="rulaForce">
+                            <option value="0">< 2 kg intermitente (0)</option>
+                            <option value="1">2-10 kg intermitente (1)</option>
+                            <option value="2">2-10 kg estática ou repetitiva (2)</option>
+                            <option value="3">>10 kg ou forças/choques súbitos (3)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tipo de Atividade:</label>
+                        <select id="rulaActivity">
+                            <option value="0">Nenhuma condição especial (0)</option>
+                            <option value="1">Postura estática >1 min (+1)</option>
+                            <option value="2">Movimentos repetitivos >4x/min (+1)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="calculateRULA()" style="width: 100%; margin-top: 30px;">
+                    🔬 CALCULAR RULA
+                </button>
+            </form>
+
+            <div id="rulaResult" class="result-container"></div>
+        </div>
+
+        <!-- Container NIOSH -->
+        <div id="nioshContainer" class="assessment-container">
+            <button class="btn back-btn" onclick="backToMenu()">← Voltar ao Menu</button>
+            <h2 class="section-title">Equação NIOSH - Levantamento de Cargas</h2>
+            
+            <form id="nioshForm">
+                <div class="info-box">
+                    <strong>📋 Instruções:</strong>
+                    Preencha os dados da tarefa de levantamento de carga. O sistema calculará o Limite de Peso Recomendado (LPR) e o Índice de Levantamento (IL).
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Peso da Carga (kg):</label>
+                        <input type="number" id="nioshWeight" step="0.1" min="0" placeholder="Ex: 15.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Distância Horizontal (cm):</label>
+                        <input type="number" id="nioshH" step="1" min="25" placeholder="Mínimo 25cm">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Altura Inicial (cm):</label>
+                        <input type="number" id="nioshVi" step="1" min="0" placeholder="Ex: 75">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Altura Final (cm):</label>
+                        <input type="number" id="nioshVf" step="1" min="0" placeholder="Ex: 120">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Distância Vertical (será calculada):</label>
+                        <input type="number" id="nioshD" readonly placeholder="Automático">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ângulo de Assimetria (graus):</label>
+                        <input type="number" id="nioshA" step="1" min="0" max="135" value="0" placeholder="0-135°">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Frequência (levant./min):</label>
+                        <input type="number" id="nioshF" step="0.1" min="0.2" placeholder="Ex: 2">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duração da Tarefa:</label>
+                        <select id="nioshDuration">
+                            <option value="short">≤ 1 hora</option>
+                            <option value="moderate">1-2 horas</option>
+                            <option value="long">2-8 horas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Qualidade da Pega:</label>
+                        <select id="nioshCoupling">
+                            <option value="good">Boa</option>
+                            <option value="fair">Regular</option>
+                            <option value="poor">Ruim</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="calculateNIOSH()" style="width: 100%; margin-top: 30px;">
+                    🔬 CALCULAR NIOSH
+                </button>
+            </form>
+
+            <div id="nioshResult" class="result-container"></div>
+        </div>
+
+        <!-- Container Checklist de Couto -->
+        <div id="coutoContainer" class="assessment-container">
+            <button class="btn back-btn" onclick="backToMenu()">← Voltar ao Menu</button>
+            <h2 class="section-title">Checklist de Couto - Avaliação de Risco DORT/LER</h2>
+            
+            <form id="coutoForm">
+                <div class="info-box">
+                    <strong>📋 Sobre o Método:</strong>
+                    Método brasileiro desenvolvido pelo Prof. Hudson de Araújo Couto para avaliação simplificada do risco de desenvolvimento de DORT/LER em membros superiores.
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">1. Repetitividade</h3>
+                <div class="form-group">
+                    <label>Ciclo de trabalho:</label>
+                    <select id="coutoRepetition">
+                        <option value="0">Não há repetição ou ciclo > 30 seg (0)</option>
+                        <option value="1">Ciclo entre 15-30 seg (1)</option>
+                        <option value="2">Ciclo entre 8-15 seg (2)</option>
+                        <option value="4">Ciclo < 8 seg (4)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">2. Força com as Mãos</h3>
+                <div class="form-group">
+                    <label>Intensidade da força:</label>
+                    <select id="coutoForce">
+                        <option value="0">Leve, relaxada (0)</option>
+                        <option value="2">Moderada, visível (2)</option>
+                        <option value="4">Forte, vigorosa (4)</option>
+                        <option value="6">Próxima ao máximo (6)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">3. Postura do Braço/Ombro</h3>
+                <div class="form-group">
+                    <label>Postura predominante:</label>
+                    <select id="coutoShoulder">
+                        <option value="0">Braço relaxado ao lado do corpo (0)</option>
+                        <option value="2">Braço 45-90° ou ombro elevado (2)</option>
+                        <option value="4">Braço > 90° ou abdução repetitiva (4)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">4. Postura do Punho</h3>
+                <div class="form-group">
+                    <label>Postura do punho:</label>
+                    <select id="coutoWrist">
+                        <option value="0">Posição neutra ou leve desvio (0)</option>
+                        <option value="2">Flexão/extensão ou desvio moderado (2)</option>
+                        <option value="4">Flexão/extensão extrema ou torção (4)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">5. Postura da Mão/Dedos</h3>
+                <div class="form-group">
+                    <label>Uso dos dedos:</label>
+                    <select id="coutoHand">
+                        <option value="0">Mão relaxada, dedos soltos (0)</option>
+                        <option value="2">Pinça moderada ou preensão (2)</option>
+                        <option value="4">Pinça firme ou compressão forte (4)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">6. Fatores Organizacionais</h3>
+                <div class="form-group">
+                    <label>Pausas e ritmo:</label>
+                    <select id="coutoOrganization">
+                        <option value="0">Pausas adequadas, ritmo controlado (0)</option>
+                        <option value="1">Pausas insuficientes (1)</option>
+                        <option value="2">Sem pausas, ritmo acelerado (2)</option>
+                        <option value="3">Horas extras frequentes (3)</option>
+                    </select>
+                </div>
+
+                <h3 style="color: var(--primary); margin: 30px 0 20px; font-size: 1.5rem;">7. Duração Diária</h3>
+                <div class="form-group">
+                    <label>Tempo de exposição:</label>
+                    <select id="coutoDuration">
+                        <option value="0">< 1 hora/dia (0)</option>
+                        <option value="1">1-4 horas/dia (1)</option>
+                        <option value="2">4-6 horas/dia (2)</option>
+                        <option value="3">> 6 horas/dia (3)</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="calculateCouto()" style="width: 100%; margin-top: 30px;">
+                    🔬 CALCULAR RISCO
+                </button>
+            </form>
+
+            <div id="coutoResult" class="result-container"></div>
+        </div>
+
+        <!-- Modal de Dados para Relatório -->
+        <div id="reportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📋 Dados para Relatório</h2>
+                    <span class="close-modal" onclick="closeReportModal()">&times;</span>
+                </div>
+
+                <form id="reportDataForm">
+                    <h3 style="color: var(--primary); margin-bottom: 20px;">Dados da Empresa</h3>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Razão Social:</label>
+                            <input type="text" id="reportEmpresa" required>
+                        </div>
+                        <div class="form-group">
+                            <label>CNPJ:</label>
+                            <input type="text" id="reportCNPJ" placeholder="00.000.000/0000-00">
+                        </div>
+                        <div class="form-group">
+                            <label>Endereço:</label>
+                            <input type="text" id="reportEndereco">
+                        </div>
+                        <div class="form-group">
+                            <label>Setor:</label>
+                            <input type="text" id="reportSetor" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Função Avaliada:</label>
+                            <input type="text" id="reportFuncao" required>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary); margin: 30px 0 20px;">Dados do Trabalhador</h3>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Nome Completo:</label>
+                            <input type="text" id="reportTrabalhador" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Matrícula:</label>
+                            <input type="text" id="reportMatricula">
+                        </div>
+                        <div class="form-group">
+                            <label>Data de Admissão:</label>
+                            <input type="date" id="reportDataAdmissao">
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary); margin: 30px 0 20px;">Responsável Técnico</h3>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Nome:</label>
+                            <input type="text" id="reportResponsavel" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Registro Profissional:</label>
+                            <input type="text" id="reportRegistro" placeholder="Ex: Eng. Seg. Trabalho - CREA 123456">
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary); margin: 30px 0 20px;">📸 Fotos da Avaliação (Opcional)</h3>
+                    <div class="form-group">
+                        <label>Adicionar Fotos:</label>
+                        <input type="file" id="reportPhotos" accept="image/*" multiple style="padding: 10px; border: 2px dashed var(--accent); background: #f9f9f9;">
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 8px;">
+                            💡 Você pode selecionar múltiplas fotos (até 4 fotos)
+                        </p>
+                    </div>
+                    
+                    <div id="photoPreview" style="display: none; margin-top: 20px;">
+                        <strong style="color: var(--primary);">Fotos Selecionadas:</strong>
+                        <div id="photoPreviewContainer" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+                        </div>
+                    </div>
+
+                    <div class="report-actions">
+                        <button type="button" class="btn btn-primary" onclick="generateDirectPDF()" style="font-size: 1.1rem;">
+                            📄 GERAR PDF DIRETO (RECOMENDADO!)
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="generatePrintReport()">
+                            🖨️ GERAR PARA IMPRESSÃO
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="downloadReportJSON()">
+                            📥 BAIXAR JSON (Python)
+                        </button>
+                        <button type="button" class="btn back-btn" onclick="closeReportModal()">
+                            ❌ CANCELAR
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Área de Impressão do Relatório -->
+        <div id="printReportArea" class="print-report"></div>
+
+        <footer>
+            <p>⚡ ErgoMaster Pro v1.0 | Desenvolvido para profissionais de Segurança do Trabalho ⚡</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Ferramenta profissional para avaliação ergonômica conforme normas internacionais</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variáveis globais para armazenar dados da avaliação atual
+        let currentAssessmentData = {
+            method: '',
+            score: 0,
+            level: '',
+            interpretation: '',
+            recommendations: '',
+            details: {}
+        };
+
+        // Array para armazenar as fotos em base64
+        let selectedPhotos = [];
+
+        // Listener para preview de fotos
+        document.addEventListener('DOMContentLoaded', function() {
+            const photoInput = document.getElementById('reportPhotos');
+            if (photoInput) {
+                photoInput.addEventListener('change', function(e) {
+                    const files = e.target.files;
+                    const previewContainer = document.getElementById('photoPreviewContainer');
+                    const previewDiv = document.getElementById('photoPreview');
+                    
+                    // Limpar preview anterior
+                    previewContainer.innerHTML = '';
+                    selectedPhotos = [];
+                    
+                    if (files.length > 0) {
+                        previewDiv.style.display = 'block';
+                        
+                        // Limitar a 4 fotos
+                        const maxFiles = Math.min(files.length, 4);
+                        
+                        for (let i = 0; i < maxFiles; i++) {
+                            const file = files[i];
+                            const reader = new FileReader();
+                            
+                            reader.onload = function(event) {
+                                // Armazenar base64
+                                selectedPhotos.push(event.target.result);
+                                
+                                // Criar preview
+                                const imgContainer = document.createElement('div');
+                                imgContainer.style.cssText = 'position: relative; width: 150px; height: 150px; border: 2px solid var(--accent); border-radius: 8px; overflow: hidden;';
+                                
+                                const img = document.createElement('img');
+                                img.src = event.target.result;
+                                img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                                
+                                const label = document.createElement('div');
+                                label.textContent = `Foto ${i + 1}`;
+                                label.style.cssText = 'position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 5px; text-align: center; font-size: 0.8rem;';
+                                
+                                imgContainer.appendChild(img);
+                                imgContainer.appendChild(label);
+                                previewContainer.appendChild(imgContainer);
+                            };
+                            
+                            reader.readAsDataURL(file);
+                        }
+                        
+                        if (files.length > 4) {
+                            const warning = document.createElement('p');
+                            warning.style.cssText = 'color: var(--accent); font-size: 0.9rem; margin-top: 10px;';
+                            warning.textContent = '⚠️ Apenas as primeiras 4 fotos serão incluídas no relatório.';
+                            previewContainer.appendChild(warning);
+                        }
+                    } else {
+                        previewDiv.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Sistema de Navegação
+        function selectMethod(method) {
+            // Ocultar seletor
+            document.getElementById('methodSelector').style.display = 'none';
+            
+            // Ocultar todos os containers
+            document.querySelectorAll('.assessment-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Mostrar container selecionado
+            document.getElementById(method + 'Container').classList.add('active');
+            
+            // Scroll suave para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToMenu() {
+            // Mostrar seletor
+            document.getElementById('methodSelector').style.display = 'grid';
+            
+            // Ocultar todos os containers
+            document.querySelectorAll('.assessment-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Scroll para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== CÁLCULO REBA ====================
+        function calculateREBA() {
+            // Obter valores
+            const neck = parseInt(document.getElementById('rebaNeck').value);
+            const trunk = parseInt(document.getElementById('rebaTrunk').value);
+            const legs = parseInt(document.getElementById('rebaLegs').value);
+            const upperArm = parseInt(document.getElementById('rebaUpperArm').value);
+            const lowerArm = parseInt(document.getElementById('rebaLowerArm').value);
+            const wrist = parseInt(document.getElementById('rebaWrist').value);
+            const load = parseInt(document.getElementById('rebaLoad').value);
+            const activity = parseInt(document.getElementById('rebaActivity').value);
+
+            // Tabela simplificada do REBA (Grupo A: pescoço + tronco + pernas)
+            const groupA = neck + trunk + legs;
+            
+            // Tabela simplificada do REBA (Grupo B: braço + antebraço + punho)
+            const groupB = upperArm + lowerArm + wrist;
+            
+            // Score combinado (simplificado para demonstração)
+            let scoreA = groupA + load;
+            let scoreB = groupB + load;
+            
+            // Score REBA final (lógica simplificada)
+            let rebaScore = Math.max(scoreA, scoreB) + activity;
+            
+            // Limitar entre 1 e 15
+            rebaScore = Math.min(Math.max(rebaScore, 1), 15);
+
+            // Determinar nível de ação
+            let level, levelClass, action;
+            if (rebaScore === 1) {
+                level = "RISCO NEGLIGÍVEL";
+                levelClass = "level-low";
+                action = "Não é necessária ação.";
+            } else if (rebaScore >= 2 && rebaScore <= 3) {
+                level = "RISCO BAIXO";
+                levelClass = "level-low";
+                action = "Pode ser necessária ação.";
+            } else if (rebaScore >= 4 && rebaScore <= 7) {
+                level = "RISCO MÉDIO";
+                levelClass = "level-medium";
+                action = "É necessária ação.";
+            } else if (rebaScore >= 8 && rebaScore <= 10) {
+                level = "RISCO ALTO";
+                levelClass = "level-high";
+                action = "É necessária ação em breve.";
+            } else {
+                level = "RISCO MUITO ALTO";
+                levelClass = "level-very-high";
+                action = "É necessária ação imediatamente.";
+            }
+
+            // Armazenar dados para relatório
+            currentAssessmentData = {
+                method: 'REBA',
+                score: rebaScore,
+                level: level,
+                interpretation: getREBAInterpretation(rebaScore),
+                recommendations: getREBARecommendations(rebaScore),
+                details: {
+                    'Pescoço': document.getElementById('rebaNeck').selectedOptions[0].text,
+                    'Tronco': document.getElementById('rebaTrunk').selectedOptions[0].text,
+                    'Pernas': document.getElementById('rebaLegs').selectedOptions[0].text,
+                    'Braço': document.getElementById('rebaUpperArm').selectedOptions[0].text,
+                    'Antebraço': document.getElementById('rebaLowerArm').selectedOptions[0].text,
+                    'Punho': document.getElementById('rebaWrist').selectedOptions[0].text,
+                    'Carga/Força': document.getElementById('rebaLoad').selectedOptions[0].text,
+                    'Atividade': document.getElementById('rebaActivity').selectedOptions[0].text,
+                    'Score Grupo A': scoreA,
+                    'Score Grupo B': scoreB
+                }
+            };
+
+            // Mostrar resultado
+            const resultDiv = document.getElementById('rebaResult');
+            resultDiv.innerHTML = `
+                <h3 class="section-title">📊 Resultado da Avaliação REBA</h3>
+                <div class="result-score" style="color: var(--accent);">${rebaScore}</div>
+                <div class="result-level ${levelClass}">${level}</div>
+                <div class="result-description">
+                    <strong style="color: var(--accent); font-size: 1.3rem;">Nível de Ação:</strong>
+                    <p style="margin-top: 10px;">${action}</p>
+                    
+                    <div class="info-box" style="margin-top: 25px;">
+                        <strong>📋 Interpretação:</strong>
+                        ${getREBAInterpretation(rebaScore)}
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 Recomendações:</strong>
+                        ${getREBARecommendations(rebaScore)}
+                    </div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openReportModal()">
+                            📄 GERAR RELATÓRIO PROFISSIONAL
+                        </button>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            
+            // Scroll suave para o resultado
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function getREBAInterpretation(score) {
+            if (score === 1) {
+                return "A postura é aceitável se não for mantida ou repetida por longos períodos.";
+            } else if (score >= 2 && score <= 3) {
+                return "Existe risco baixo de lesão musculoesquelética. Investigar mais e considerar mudanças.";
+            } else if (score >= 4 && score <= 7) {
+                return "Risco médio de lesão. É necessário investigar e implementar mudanças.";
+            } else if (score >= 8 && score <= 10) {
+                return "Risco alto de lesão. Investigar e implementar mudanças rapidamente.";
+            } else {
+                return "Risco muito alto de lesão. Implementar mudanças imediatamente.";
+            }
+        }
+
+        function getREBARecommendations(score) {
+            if (score <= 3) {
+                return "Monitorar a situação. Considerar melhorias na organização do trabalho.";
+            } else if (score <= 7) {
+                return "Realizar análise mais detalhada. Implementar melhorias na estação de trabalho, ferramentas e métodos de trabalho.";
+            } else if (score <= 10) {
+                return "Priorizar mudanças ergonômicas. Revisar posto de trabalho, implementar rodízio de tarefas e pausas regulares.";
+            } else {
+                return "Intervenção urgente necessária. Suspender ou modificar a atividade até que melhorias sejam implementadas. Considerar redesign completo do posto.";
+            }
+        }
+
+        // ==================== CÁLCULO RULA ====================
+        function calculateRULA() {
+            const upperArm = parseInt(document.getElementById('rulaUpperArm').value);
+            const lowerArm = parseInt(document.getElementById('rulaLowerArm').value);
+            const wrist = parseInt(document.getElementById('rulaWrist').value);
+            const wristTwist = parseInt(document.getElementById('rulaWristTwist').value);
+            const neck = parseInt(document.getElementById('rulaNeck').value);
+            const trunk = parseInt(document.getElementById('rulaTrunk').value);
+            const legs = parseInt(document.getElementById('rulaLegs').value);
+            const force = parseInt(document.getElementById('rulaForce').value);
+            const activity = parseInt(document.getElementById('rulaActivity').value);
+
+            // Grupo A (Braço, Antebraço, Punho)
+            const groupA = upperArm + lowerArm + wrist + wristTwist + force;
+            
+            // Grupo B (Pescoço, Tronco, Pernas)
+            const groupB = neck + trunk + legs + force;
+            
+            // Score final RULA (simplificado)
+            let rulaScore = Math.max(groupA, groupB) + activity;
+            rulaScore = Math.min(Math.max(rulaScore, 1), 7);
+
+            let level, levelClass, action;
+            if (rulaScore <= 2) {
+                level = "RISCO BAIXO";
+                levelClass = "level-low";
+                action = "Postura aceitável se não mantida por longos períodos.";
+            } else if (rulaScore <= 4) {
+                level = "RISCO MÉDIO";
+                levelClass = "level-medium";
+                action = "Investigação adicional necessária. Mudanças podem ser requeridas.";
+            } else if (rulaScore <= 6) {
+                level = "RISCO ALTO";
+                levelClass = "level-high";
+                action = "Investigação e mudanças necessárias em breve.";
+            } else {
+                level = "RISCO MUITO ALTO";
+                levelClass = "level-very-high";
+                action = "Investigação e mudanças imediatas necessárias.";
+            }
+
+            // Armazenar dados para relatório
+            currentAssessmentData = {
+                method: 'RULA',
+                score: rulaScore,
+                level: level,
+                interpretation: getRULAInterpretation(rulaScore),
+                recommendations: getRULARecommendations(rulaScore),
+                details: {
+                    'Braço': document.getElementById('rulaUpperArm').selectedOptions[0].text,
+                    'Antebraço': document.getElementById('rulaLowerArm').selectedOptions[0].text,
+                    'Punho': document.getElementById('rulaWrist').selectedOptions[0].text,
+                    'Rotação do Punho': document.getElementById('rulaWristTwist').selectedOptions[0].text,
+                    'Pescoço': document.getElementById('rulaNeck').selectedOptions[0].text,
+                    'Tronco': document.getElementById('rulaTrunk').selectedOptions[0].text,
+                    'Pernas': document.getElementById('rulaLegs').selectedOptions[0].text,
+                    'Força/Carga': document.getElementById('rulaForce').selectedOptions[0].text,
+                    'Tipo de Atividade': document.getElementById('rulaActivity').selectedOptions[0].text,
+                    'Score Grupo A': groupA,
+                    'Score Grupo B': groupB
+                }
+            };
+
+            const resultDiv = document.getElementById('rulaResult');
+            resultDiv.innerHTML = `
+                <h3 class="section-title">📊 Resultado da Avaliação RULA</h3>
+                <div class="result-score" style="color: var(--accent);">${rulaScore}</div>
+                <div class="result-level ${levelClass}">${level}</div>
+                <div class="result-description">
+                    <strong style="color: var(--accent); font-size: 1.3rem;">Nível de Ação:</strong>
+                    <p style="margin-top: 10px;">${action}</p>
+                    
+                    <div class="info-box" style="margin-top: 25px;">
+                        <strong>📋 Interpretação:</strong>
+                        ${getRULAInterpretation(rulaScore)}
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 Recomendações:</strong>
+                        ${getRULARecommendations(rulaScore)}
+                    </div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openReportModal()">
+                            📄 GERAR RELATÓRIO PROFISSIONAL
+                        </button>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function getRULAInterpretation(score) {
+            if (score <= 2) {
+                return "A postura dos membros superiores é aceitável. Risco baixo de desenvolvimento de DORT/LER.";
+            } else if (score <= 4) {
+                return "Postura requer atenção. Risco moderado de lesões por esforços repetitivos.";
+            } else if (score <= 6) {
+                return "Postura inadequada. Alto risco de desenvolvimento de lesões musculoesqueléticas em membros superiores.";
+            } else {
+                return "Postura crítica. Risco muito alto de lesões. Ação corretiva urgente necessária.";
+            }
+        }
+
+        function getRULARecommendations(score) {
+            if (score <= 2) {
+                return "Monitoramento periódico. Incentivar pausas e alternância de posturas.";
+            } else if (score <= 4) {
+                return "Avaliar possibilidade de ajustes na altura da bancada, ferramentas e equipamentos. Implementar pausas programadas.";
+            } else if (score <= 6) {
+                return "Redesenhar posto de trabalho. Implementar rodízio de funções, pausas obrigatórias e ginástica laboral.";
+            } else {
+                return "Intervenção imediata. Suspender atividade até correções. Revisar completamente o método de trabalho, ferramentas e equipamentos.";
+            }
+        }
+
+        // ==================== CÁLCULO NIOSH ====================
+        function calculateNIOSH() {
+            const weight = parseFloat(document.getElementById('nioshWeight').value);
+            const H = parseFloat(document.getElementById('nioshH').value);
+            const Vi = parseFloat(document.getElementById('nioshVi').value);
+            const Vf = parseFloat(document.getElementById('nioshVf').value);
+            const D = Math.abs(Vf - Vi);
+            document.getElementById('nioshD').value = D.toFixed(1);
+            const A = parseFloat(document.getElementById('nioshA').value);
+            const F = parseFloat(document.getElementById('nioshF').value);
+            const duration = document.getElementById('nioshDuration').value;
+            const coupling = document.getElementById('nioshCoupling').value;
+
+            // Constante de carga (LC)
+            const LC = 23; // kg
+
+            // Multiplicadores
+            const HM = 25 / H; // Horizontal Multiplier
+            const VM = 1 - (0.003 * Math.abs(Vi - 75)); // Vertical Multiplier
+            const DM = 0.82 + (4.5 / D); // Distance Multiplier
+            const AM = 1 - (0.0032 * A); // Asymmetric Multiplier
+
+            // Frequency Multiplier (simplificado)
+            let FM;
+            if (F <= 0.2) FM = 1.00;
+            else if (F <= 1) FM = 0.94;
+            else if (F <= 2) FM = 0.91;
+            else if (F <= 4) FM = 0.84;
+            else if (F <= 6) FM = 0.75;
+            else if (F <= 9) FM = 0.52;
+            else if (F <= 12) FM = 0.37;
+            else FM = 0.00;
+
+            // Coupling Multiplier
+            let CM;
+            if (coupling === 'good') CM = 1.00;
+            else if (coupling === 'fair') CM = 0.95;
+            else CM = 0.90;
+
+            // Limite de Peso Recomendado (LPR)
+            const RWL = LC * HM * VM * DM * AM * FM * CM;
+
+            // Índice de Levantamento (IL)
+            const LI = weight / RWL;
+
+            let level, levelClass, action;
+            if (LI <= 1) {
+                level = "RISCO BAIXO";
+                levelClass = "level-low";
+                action = "A maioria dos trabalhadores pode realizar esta tarefa sem risco aumentado de lesão lombar.";
+            } else if (LI <= 2) {
+                level = "RISCO MODERADO";
+                levelClass = "level-medium";
+                action = "Alguns trabalhadores podem ter risco aumentado de lesão. Considerar melhorias.";
+            } else if (LI <= 3) {
+                level = "RISCO ALTO";
+                levelClass = "level-high";
+                action = "Muitos trabalhadores terão risco aumentado de lesão. Melhorias necessárias.";
+            } else {
+                level = "RISCO MUITO ALTO";
+                levelClass = "level-very-high";
+                action = "Tarefa inaceitável para a maioria dos trabalhadores. Intervenção urgente.";
+            }
+
+            // Armazenar dados para relatório
+            currentAssessmentData = {
+                method: 'NIOSH',
+                score: LI.toFixed(2),
+                level: level,
+                interpretation: `O Índice de Levantamento (IL) calculado foi de ${LI.toFixed(2)}, com um Limite de Peso Recomendado (LPR) de ${RWL.toFixed(2)} kg. ${action}`,
+                recommendations: getNIOSHRecommendations(LI),
+                details: {
+                    'Peso da Carga (kg)': weight.toFixed(2),
+                    'Distância Horizontal (cm)': H.toFixed(1),
+                    'Altura Inicial (cm)': Vi.toFixed(1),
+                    'Altura Final (cm)': Vf.toFixed(1),
+                    'Distância Vertical (cm)': D.toFixed(1),
+                    'Ângulo de Assimetria (°)': A.toFixed(1),
+                    'Frequência (levant./min)': F.toFixed(2),
+                    'Duração da Tarefa': duration === 'short' ? '≤ 1 hora' : duration === 'moderate' ? '1-2 horas' : '2-8 horas',
+                    'Qualidade da Pega': coupling === 'good' ? 'Boa' : coupling === 'fair' ? 'Regular' : 'Ruim',
+                    'Multiplicador Horizontal (HM)': HM.toFixed(3),
+                    'Multiplicador Vertical (VM)': VM.toFixed(3),
+                    'Multiplicador de Distância (DM)': DM.toFixed(3),
+                    'Multiplicador de Assimetria (AM)': AM.toFixed(3),
+                    'Multiplicador de Frequência (FM)': FM.toFixed(3),
+                    'Multiplicador de Pega (CM)': CM.toFixed(3),
+                    'Limite de Peso Recomendado (LPR)': RWL.toFixed(2) + ' kg',
+                    'Índice de Levantamento (IL)': LI.toFixed(2)
+                }
+            };
+
+            const resultDiv = document.getElementById('nioshResult');
+            resultDiv.innerHTML = `
+                <h3 class="section-title">📊 Resultado da Análise NIOSH</h3>
+                
+                <div class="grid-2" style="margin-bottom: 30px;">
+                    <div class="info-box">
+                        <strong>Limite de Peso Recomendado (LPR):</strong>
+                        ${RWL.toFixed(2)} kg
+                    </div>
+                    <div class="info-box">
+                        <strong>Índice de Levantamento (IL):</strong>
+                        ${LI.toFixed(2)}
+                    </div>
+                </div>
+
+                <div class="result-score" style="color: var(--accent);">${LI.toFixed(2)}</div>
+                <div class="result-level ${levelClass}">${level}</div>
+                
+                <div class="result-description">
+                    <strong style="color: var(--accent); font-size: 1.3rem;">Interpretação:</strong>
+                    <p style="margin-top: 10px;">${action}</p>
+                    
+                    <div class="info-box" style="margin-top: 25px;">
+                        <strong>📊 Multiplicadores Calculados:</strong>
+                        <ul style="margin-top: 10px; line-height: 2;">
+                            <li>Horizontal (HM): ${HM.toFixed(3)}</li>
+                            <li>Vertical (VM): ${VM.toFixed(3)}</li>
+                            <li>Distância (DM): ${DM.toFixed(3)}</li>
+                            <li>Assimetria (AM): ${AM.toFixed(3)}</li>
+                            <li>Frequência (FM): ${FM.toFixed(3)}</li>
+                            <li>Pega (CM): ${CM.toFixed(3)}</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 Recomendações:</strong>
+                        ${getNIOSHRecommendations(LI)}
+                    </div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openReportModal()">
+                            📄 GERAR RELATÓRIO PROFISSIONAL
+                        </button>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function getNIOSHRecommendations(LI) {
+            if (LI <= 1) {
+                return "Tarefa adequada. Manter práticas seguras e monitoramento regular.";
+            } else if (LI <= 2) {
+                return "Considerar: melhor pega, redução da frequência, ajuste da altura de origem/destino, uso de auxílios mecânicos.";
+            } else if (LI <= 3) {
+                return "Implementar: auxílios mecânicos (talhas, empilhadeiras), reduzir carga, aproximar carga do corpo, melhorar organização do trabalho.";
+            } else {
+                return "Intervenção urgente: mecanização do processo, redução significativa da carga, redesign completo da tarefa. Considerar proibir levantamento manual.";
+            }
+        }
+
+        // ==================== CÁLCULO CHECKLIST DE COUTO ====================
+        function calculateCouto() {
+            const repetition = parseInt(document.getElementById('coutoRepetition').value);
+            const force = parseInt(document.getElementById('coutoForce').value);
+            const shoulder = parseInt(document.getElementById('coutoShoulder').value);
+            const wrist = parseInt(document.getElementById('coutoWrist').value);
+            const hand = parseInt(document.getElementById('coutoHand').value);
+            const organization = parseInt(document.getElementById('coutoOrganization').value);
+            const duration = parseInt(document.getElementById('coutoDuration').value);
+
+            const totalScore = repetition + force + shoulder + wrist + hand + organization + duration;
+
+            let level, levelClass, action;
+            if (totalScore <= 7) {
+                level = "AUSENTE";
+                levelClass = "level-low";
+                action = "Situação confortável. Risco ausente ou negligível.";
+            } else if (totalScore <= 15) {
+                level = "LEVE";
+                levelClass = "level-low";
+                action = "Situação aceitável. Risco leve de DORT/LER.";
+            } else if (totalScore <= 21) {
+                level = "MODERADO";
+                levelClass = "level-medium";
+                action = "Situação com presença de fator de risco significativo. Providenciar melhorias no curto/médio prazo.";
+            } else if (totalScore <= 28) {
+                level = "SIGNIFICATIVO";
+                levelClass = "level-high";
+                action = "Situação com importante fator de risco. Providenciar melhorias no curto prazo.";
+            } else {
+                level = "CRÍTICO";
+                levelClass = "level-very-high";
+                action = "Situação crítica. Providenciar melhorias imediatas.";
+            }
+
+            // Armazenar dados para relatório
+            currentAssessmentData = {
+                method: 'Checklist de Couto',
+                score: totalScore,
+                level: 'RISCO ' + level,
+                interpretation: action + ' ' + getCoutoInterpretation(totalScore),
+                recommendations: getCoutoRecommendations(totalScore),
+                details: {
+                    'Repetitividade': `${repetition} pontos - ${document.getElementById('coutoRepetition').selectedOptions[0].text}`,
+                    'Força': `${force} pontos - ${document.getElementById('coutoForce').selectedOptions[0].text}`,
+                    'Postura Ombro': `${shoulder} pontos - ${document.getElementById('coutoShoulder').selectedOptions[0].text}`,
+                    'Postura Punho': `${wrist} pontos - ${document.getElementById('coutoWrist').selectedOptions[0].text}`,
+                    'Postura Mão/Dedos': `${hand} pontos - ${document.getElementById('coutoHand').selectedOptions[0].text}`,
+                    'Fatores Organizacionais': `${organization} pontos - ${document.getElementById('coutoOrganization').selectedOptions[0].text}`,
+                    'Duração': `${duration} pontos - ${document.getElementById('coutoDuration').selectedOptions[0].text}`
+                }
+            };
+
+            const resultDiv = document.getElementById('coutoResult');
+            resultDiv.innerHTML = `
+                <h3 class="section-title">📊 Resultado do Checklist de Couto</h3>
+                <div class="result-score" style="color: var(--accent);">${totalScore}</div>
+                <div class="result-level ${levelClass}">RISCO ${level}</div>
+                
+                <div class="result-description">
+                    <strong style="color: var(--accent); font-size: 1.3rem;">Nível de Ação:</strong>
+                    <p style="margin-top: 10px;">${action}</p>
+                    
+                    <div class="info-box" style="margin-top: 25px;">
+                        <strong>📊 Composição da Pontuação:</strong>
+                        <ul style="margin-top: 10px; line-height: 2;">
+                            <li>Repetitividade: ${repetition} pontos</li>
+                            <li>Força: ${force} pontos</li>
+                            <li>Postura Ombro: ${shoulder} pontos</li>
+                            <li>Postura Punho: ${wrist} pontos</li>
+                            <li>Postura Mão/Dedos: ${hand} pontos</li>
+                            <li>Fatores Organizacionais: ${organization} pontos</li>
+                            <li>Duração: ${duration} pontos</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>💡 Recomendações:</strong>
+                        ${getCoutoRecommendations(totalScore)}
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>⚠️ Atenção:</strong>
+                        Este checklist é uma ferramenta de triagem. Para análises mais detalhadas, considere utilizar métodos complementares como RULA, OCRA ou Strain Index.
+                    </div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openReportModal()">
+                            📄 GERAR RELATÓRIO PROFISSIONAL
+                        </button>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function getCoutoInterpretation(score) {
+            if (score <= 7) {
+                return "O trabalho apresenta condições adequadas com risco mínimo de desenvolvimento de DORT/LER.";
+            } else if (score <= 15) {
+                return "O trabalho apresenta alguns fatores de risco leves que devem ser monitorados.";
+            } else if (score <= 21) {
+                return "Existe presença de fatores de risco moderados que podem contribuir para o desenvolvimento de DORT/LER.";
+            } else if (score <= 28) {
+                return "O trabalho apresenta fatores de risco significativos que aumentam a probabilidade de lesões.";
+            } else {
+                return "Situação crítica com múltiplos fatores de risco graves que exigem ação imediata.";
+            }
+        }
+
+        function getCoutoRecommendations(score) {
+            if (score <= 7) {
+                return "Manter boas práticas. Realizar pausas regulares e ginástica laboral preventiva.";
+            } else if (score <= 15) {
+                return "Implementar pausas programadas, alternância de tarefas e ginástica laboral. Monitorar sintomas.";
+            } else if (score <= 21) {
+                return "Implementar rodízio de funções, redesign de ferramentas, ajustes posturais e pausas obrigatórias. Monitoramento médico regular.";
+            } else if (score <= 28) {
+                return "Intervenção prioritária: redesign do posto, automação de tarefas repetitivas, redução de força, melhoria de ferramentas e equipamentos.";
+            } else {
+                return "Intervenção imediata: suspender ou modificar drasticamente a atividade. Implementar controles de engenharia, automação e redesign completo do processo.";
+            }
+        }
+
+        // Calcular automaticamente a distância vertical no NIOSH
+        document.getElementById('nioshVi').addEventListener('input', updateVerticalDistance);
+        document.getElementById('nioshVf').addEventListener('input', updateVerticalDistance);
+
+        function updateVerticalDistance() {
+            const Vi = parseFloat(document.getElementById('nioshVi').value) || 0;
+            const Vf = parseFloat(document.getElementById('nioshVf').value) || 0;
+            const D = Math.abs(Vf - Vi);
+            document.getElementById('nioshD').value = D.toFixed(1);
+        }
+
+        // ==================== FUNÇÕES DE RELATÓRIO ====================
+        
+        function generateDirectPDF() {
+            // Validar campos obrigatórios
+            const empresa = document.getElementById('reportEmpresa').value;
+            const setor = document.getElementById('reportSetor').value;
+            const funcao = document.getElementById('reportFuncao').value;
+            const trabalhador = document.getElementById('reportTrabalhador').value;
+            const responsavel = document.getElementById('reportResponsavel').value;
+
+            if (!empresa || !setor || !funcao || !trabalhador || !responsavel) {
+                alert('❌ Por favor, preencha todos os campos obrigatórios!');
+                return;
+            }
+
+            // Coletar todos os dados
+            const cnpj = document.getElementById('reportCNPJ').value;
+            const endereco = document.getElementById('reportEndereco').value;
+            const matricula = document.getElementById('reportMatricula').value;
+            const dataAdmissao = document.getElementById('reportDataAdmissao').value;
+            const registro = document.getElementById('reportRegistro').value;
+
+            // Inicializar jsPDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 20;
+            let yPos = 25;
+
+            // Função para adicionar cabeçalho
+            function addHeader() {
+                doc.setDrawColor(255, 107, 53);
+                doc.setLineWidth(1);
+                doc.line(margin, 15, pageWidth - margin, 15);
+                
+                doc.setFontSize(18);
+                doc.setTextColor(10, 38, 71);
+                doc.setFont(undefined, 'bold');
+                doc.text('ERGOMASTER PRO', margin, 12);
+                
+                doc.setFontSize(10);
+                doc.setTextColor(20, 66, 114);
+                doc.setFont(undefined, 'normal');
+                doc.text('Relatório de Avaliação Ergonômica', margin, 20);
+                
+                const dataAtual = new Date().toLocaleString('pt-BR');
+                doc.setFontSize(8);
+                doc.text(`Data: ${dataAtual}`, pageWidth - margin - 50, 12);
+            }
+
+            // Função para adicionar rodapé
+            function addFooter(pageNum) {
+                doc.setDrawColor(255, 107, 53);
+                doc.setLineWidth(0.5);
+                doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+                
+                doc.setFontSize(8);
+                doc.setTextColor(128, 128, 128);
+                doc.text('ErgoMaster Pro - Sistema Profissional de Avaliação Ergonômica', margin, pageHeight - 10);
+                doc.text(`Página ${pageNum}`, pageWidth - margin - 15, pageHeight - 10);
+            }
+
+            // Adicionar cabeçalho da primeira página
+            addHeader();
+
+            // TÍTULO
+            yPos = 35;
+            doc.setFontSize(20);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('RELATÓRIO DE AVALIAÇÃO ERGONÔMICA', pageWidth / 2, yPos, { align: 'center' });
+            
+            yPos += 10;
+            doc.setFontSize(14);
+            doc.setTextColor(255, 107, 53);
+            doc.text(`Método: ${currentAssessmentData.method}`, pageWidth / 2, yPos, { align: 'center' });
+
+            // 1. DADOS DA EMPRESA
+            yPos += 20;
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('1. DADOS DA EMPRESA', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const empresaData = [
+                ['Razão Social:', empresa],
+                ['CNPJ:', cnpj || 'Não informado'],
+                ['Endereço:', endereco || 'Não informado'],
+                ['Setor:', setor],
+                ['Função Avaliada:', funcao]
+            ];
+
+            empresaData.forEach(([label, value]) => {
+                doc.setFont(undefined, 'bold');
+                doc.text(label, margin + 5, yPos);
+                doc.setFont(undefined, 'normal');
+                doc.text(value, margin + 45, yPos);
+                yPos += 6;
+            });
+
+            // 2. DADOS DO TRABALHADOR
+            yPos += 8;
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('2. DADOS DO TRABALHADOR AVALIADO', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const trabalhadorData = [
+                ['Nome Completo:', trabalhador],
+                ['Matrícula:', matricula || 'Não informado'],
+                ['Data de Admissão:', dataAdmissao ? new Date(dataAdmissao).toLocaleDateString('pt-BR') : 'Não informado']
+            ];
+
+            trabalhadorData.forEach(([label, value]) => {
+                doc.setFont(undefined, 'bold');
+                doc.text(label, margin + 5, yPos);
+                doc.setFont(undefined, 'normal');
+                doc.text(value, margin + 45, yPos);
+                yPos += 6;
+            });
+
+            // 3. METODOLOGIA
+            yPos += 8;
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('3. METODOLOGIA', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const metodologia = getMethodologyDescription(currentAssessmentData.method);
+            const splitMetodologia = doc.splitTextToSize(metodologia, pageWidth - 2 * margin);
+            doc.text(splitMetodologia, margin, yPos);
+            yPos += splitMetodologia.length * 5;
+
+            // Nova página para resultados
+            doc.addPage();
+            addHeader();
+            yPos = 35;
+
+            // 4. RESULTADOS
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('4. RESULTADOS DA AVALIAÇÃO', margin, yPos);
+            
+            yPos += 15;
+            
+            // Box de resultado
+            doc.setDrawColor(10, 38, 71);
+            doc.setLineWidth(0.5);
+            doc.rect(margin + 30, yPos - 8, pageWidth - 2 * margin - 60, 25);
+            
+            doc.setFontSize(24);
+            doc.setTextColor(255, 107, 53);
+            doc.setFont(undefined, 'bold');
+            doc.text(String(currentAssessmentData.score), pageWidth / 2, yPos + 5, { align: 'center' });
+            
+            doc.setFontSize(14);
+            doc.text(currentAssessmentData.level, pageWidth / 2, yPos + 15, { align: 'center' });
+
+            // 5. INTERPRETAÇÃO
+            yPos += 35;
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('5. INTERPRETAÇÃO DOS RESULTADOS', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const splitInterpretacao = doc.splitTextToSize(currentAssessmentData.interpretation, pageWidth - 2 * margin);
+            doc.text(splitInterpretacao, margin, yPos);
+            yPos += splitInterpretacao.length * 5 + 5;
+
+            // 6. DETALHAMENTO
+            if (yPos > pageHeight - 80) {
+                doc.addPage();
+                addHeader();
+                yPos = 35;
+            }
+
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('6. DETALHAMENTO DA AVALIAÇÃO', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            
+            for (const [key, value] of Object.entries(currentAssessmentData.details)) {
+                if (yPos > pageHeight - 30) {
+                    addFooter(doc.internal.getNumberOfPages());
+                    doc.addPage();
+                    addHeader();
+                    yPos = 35;
+                }
+                
+                doc.setFont(undefined, 'bold');
+                doc.text(`${key}:`, margin + 5, yPos);
+                doc.setFont(undefined, 'normal');
+                
+                const splitValue = doc.splitTextToSize(String(value), pageWidth - margin - 65);
+                doc.text(splitValue, margin + 60, yPos);
+                yPos += Math.max(6, splitValue.length * 5);
+            }
+
+            // 6.5 FOTOS DA AVALIAÇÃO (se houver)
+            if (selectedPhotos.length > 0) {
+                yPos += 10;
+                
+                // Nova página para fotos
+                addFooter(doc.internal.getNumberOfPages());
+                doc.addPage();
+                addHeader();
+                yPos = 35;
+                
+                doc.setFontSize(12);
+                doc.setTextColor(10, 38, 71);
+                doc.setFont(undefined, 'bold');
+                doc.text('REGISTRO FOTOGRÁFICO DA AVALIAÇÃO', margin, yPos);
+                
+                yPos += 15;
+                
+                // Dimensões das fotos
+                const photoWidth = (pageWidth - 3 * margin) / 2; // 2 fotos por linha
+                const photoHeight = photoWidth * 0.75; // Proporção 4:3
+                
+                let photoCount = 0;
+                let xPos = margin;
+                
+                for (let i = 0; i < selectedPhotos.length; i++) {
+                    try {
+                        // Adicionar foto
+                        doc.addImage(selectedPhotos[i], 'JPEG', xPos, yPos, photoWidth, photoHeight);
+                        
+                        // Legenda da foto
+                        doc.setFontSize(9);
+                        doc.setFont(undefined, 'bold');
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(`Foto ${i + 1}`, xPos + photoWidth / 2, yPos + photoHeight + 5, { align: 'center' });
+                        
+                        photoCount++;
+                        
+                        // Posicionar próxima foto
+                        if (photoCount % 2 === 0) {
+                            // Próxima linha
+                            yPos += photoHeight + 15;
+                            xPos = margin;
+                            
+                            // Verificar se precisa de nova página
+                            if (i < selectedPhotos.length - 1 && yPos + photoHeight > pageHeight - 30) {
+                                addFooter(doc.internal.getNumberOfPages());
+                                doc.addPage();
+                                addHeader();
+                                yPos = 35;
+                                xPos = margin;
+                            }
+                        } else {
+                            // Mesma linha, próxima coluna
+                            xPos = pageWidth / 2 + margin / 2;
+                        }
+                    } catch (error) {
+                        console.error('Erro ao adicionar foto:', error);
+                    }
+                }
+                
+                yPos += photoHeight + 15;
+            }
+
+            // 7. RECOMENDAÇÕES
+            yPos += 5;
+            if (yPos > pageHeight - 60) {
+                addFooter(doc.internal.getNumberOfPages());
+                doc.addPage();
+                addHeader();
+                yPos = 35;
+            }
+
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('7. RECOMENDAÇÕES TÉCNICAS', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const splitRecomendacoes = doc.splitTextToSize(currentAssessmentData.recommendations, pageWidth - 2 * margin);
+            doc.text(splitRecomendacoes, margin, yPos);
+            yPos += splitRecomendacoes.length * 5 + 5;
+
+            // 8. CONCLUSÃO
+            if (yPos > pageHeight - 60) {
+                addFooter(doc.internal.getNumberOfPages());
+                doc.addPage();
+                addHeader();
+                yPos = 35;
+            }
+
+            doc.setFontSize(12);
+            doc.setTextColor(10, 38, 71);
+            doc.setFont(undefined, 'bold');
+            doc.text('8. CONCLUSÃO', margin, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(9);
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(0, 0, 0);
+            
+            const conclusao = `Conforme a avaliação ergonômica realizada através do método ${currentAssessmentData.method}, foi identificado ${currentAssessmentData.level} de desenvolvimento de lesões musculoesqueléticas relacionadas ao trabalho. As recomendações apresentadas neste relatório devem ser implementadas conforme o nível de prioridade indicado, visando a preservação da saúde e segurança do trabalhador, em conformidade com as Normas Regulamentadoras aplicáveis, especialmente a NR-17 (Ergonomia) e demais legislações pertinentes.`;
+            
+            const splitConclusao = doc.splitTextToSize(conclusao, pageWidth - 2 * margin);
+            doc.text(splitConclusao, margin, yPos);
+            yPos += splitConclusao.length * 5 + 20;
+
+            // ASSINATURA
+            if (yPos > pageHeight - 50) {
+                addFooter(doc.internal.getNumberOfPages());
+                doc.addPage();
+                addHeader();
+                yPos = 35;
+            }
+
+            doc.setLineWidth(0.5);
+            doc.line(pageWidth / 2 - 40, yPos, pageWidth / 2 + 40, yPos);
+            yPos += 5;
+            
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text(responsavel, pageWidth / 2, yPos, { align: 'center' });
+            yPos += 5;
+            
+            if (registro) {
+                doc.setFont(undefined, 'normal');
+                doc.text(registro, pageWidth / 2, yPos, { align: 'center' });
+                yPos += 5;
+            }
+            
+            doc.setFont(undefined, 'normal');
+            doc.text('Responsável Técnico', pageWidth / 2, yPos, { align: 'center' });
+
+            // Adicionar rodapé em todas as páginas
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPages; i++) {
+                doc.setPage(i);
+                addFooter(i);
+            }
+
+            // Salvar PDF
+            const fileName = `relatorio_${currentAssessmentData.method.toLowerCase().replace(/\s+/g, '_')}_${empresa.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
+            doc.save(fileName);
+
+            // Fechar modal
+            closeReportModal();
+
+            // Mensagem de sucesso
+            alert('✅ PDF gerado com sucesso!\n\nO arquivo foi baixado automaticamente.');
+        }
+        
+        function openReportModal() {
+            document.getElementById('reportModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            
+            // Limpar fotos selecionadas
+            selectedPhotos = [];
+            document.getElementById('reportPhotos').value = '';
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoPreviewContainer').innerHTML = '';
+        }
+
+        function downloadReportJSON() {
+            // Coletar dados do formulário
+            const reportData = {
+                // Dados da empresa
+                empresa: document.getElementById('reportEmpresa').value,
+                cnpj: document.getElementById('reportCNPJ').value,
+                endereco: document.getElementById('reportEndereco').value,
+                setor: document.getElementById('reportSetor').value,
+                funcao: document.getElementById('reportFuncao').value,
+                
+                // Dados do trabalhador
+                trabalhador: document.getElementById('reportTrabalhador').value,
+                matricula: document.getElementById('reportMatricula').value,
+                data_admissao: document.getElementById('reportDataAdmissao').value,
+                
+                // Responsável técnico
+                responsavel_tecnico: document.getElementById('reportResponsavel').value,
+                registro_profissional: document.getElementById('reportRegistro').value,
+                
+                // Dados da avaliação
+                method: currentAssessmentData.method,
+                score: currentAssessmentData.score,
+                level: currentAssessmentData.level,
+                interpretation: currentAssessmentData.interpretation,
+                recommendations: currentAssessmentData.recommendations,
+                details: currentAssessmentData.details,
+                
+                // Nome do arquivo de saída
+                output_filename: `relatorio_${currentAssessmentData.method.toLowerCase().replace(/\s+/g, '_')}_${Date.now()}.pdf`
+            };
+
+            // Criar arquivo JSON para download
+            const dataStr = JSON.stringify(reportData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `dados_relatorio_${Date.now()}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            alert('✅ Arquivo JSON baixado! Use este arquivo com o script Python "ergo_report_generator.py" para gerar o PDF profissional.');
+        }
+
+        function generatePrintReport() {
+            // Coletar dados do formulário
+            const empresa = document.getElementById('reportEmpresa').value;
+            const cnpj = document.getElementById('reportCNPJ').value;
+            const endereco = document.getElementById('reportEndereco').value;
+            const setor = document.getElementById('reportSetor').value;
+            const funcao = document.getElementById('reportFuncao').value;
+            const trabalhador = document.getElementById('reportTrabalhador').value;
+            const matricula = document.getElementById('reportMatricula').value;
+            const dataAdmissao = document.getElementById('reportDataAdmissao').value;
+            const responsavel = document.getElementById('reportResponsavel').value;
+            const registro = document.getElementById('reportRegistro').value;
+
+            // Validar campos obrigatórios
+            if (!empresa || !setor || !funcao || !trabalhador || !responsavel) {
+                alert('❌ Por favor, preencha todos os campos obrigatórios!');
+                return;
+            }
+
+            // Gerar HTML do relatório
+            const dataAtual = new Date().toLocaleString('pt-BR');
+            
+            // Criar tabela de detalhes
+            let detailsTable = '';
+            for (const [key, value] of Object.entries(currentAssessmentData.details)) {
+                detailsTable += `
+                    <tr>
+                        <td><strong>${key}</strong></td>
+                        <td>${value}</td>
+                    </tr>
+                `;
+            }
+
+            const reportHTML = `
+                <div class="print-area">
+                    <div class="report-header">
+                        <h1>⚡ RELATÓRIO DE AVALIAÇÃO ERGONÔMICA ⚡</h1>
+                        <p>Método: ${currentAssessmentData.method}</p>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Data da Avaliação: ${dataAtual}</p>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>1. DADOS DA EMPRESA</h2>
+                        <table class="report-table">
+                            <tr><td><strong>Razão Social:</strong></td><td>${empresa}</td></tr>
+                            <tr><td><strong>CNPJ:</strong></td><td>${cnpj || 'Não informado'}</td></tr>
+                            <tr><td><strong>Endereço:</strong></td><td>${endereco || 'Não informado'}</td></tr>
+                            <tr><td><strong>Setor:</strong></td><td>${setor}</td></tr>
+                            <tr><td><strong>Função Avaliada:</strong></td><td>${funcao}</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>2. DADOS DO TRABALHADOR AVALIADO</h2>
+                        <table class="report-table">
+                            <tr><td><strong>Nome Completo:</strong></td><td>${trabalhador}</td></tr>
+                            <tr><td><strong>Matrícula:</strong></td><td>${matricula || 'Não informado'}</td></tr>
+                            <tr><td><strong>Data de Admissão:</strong></td><td>${dataAdmissao ? new Date(dataAdmissao).toLocaleDateString('pt-BR') : 'Não informado'}</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>3. METODOLOGIA</h2>
+                        <p style="text-align: justify; line-height: 1.8;">${getMethodologyDescription(currentAssessmentData.method)}</p>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>4. RESULTADOS DA AVALIAÇÃO</h2>
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">PONTUAÇÃO FINAL</th>
+                                    <th style="text-align: center;">NÍVEL DE RISCO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-size: 2rem; font-weight: bold; color: var(--accent);">${currentAssessmentData.score}</td>
+                                    <td style="text-align: center; font-size: 1.3rem; font-weight: bold; color: var(--accent);">${currentAssessmentData.level}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>5. INTERPRETAÇÃO DOS RESULTADOS</h2>
+                        <p style="text-align: justify; line-height: 1.8;">${currentAssessmentData.interpretation}</p>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>6. DETALHAMENTO DA AVALIAÇÃO</h2>
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>PARÂMETRO</th>
+                                    <th>VALOR/PONTUAÇÃO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${detailsTable}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>7. RECOMENDAÇÕES TÉCNICAS</h2>
+                        <p style="text-align: justify; line-height: 1.8;">${currentAssessmentData.recommendations}</p>
+                    </div>
+
+                    <div class="report-section">
+                        <h2>8. CONCLUSÃO</h2>
+                        <p style="text-align: justify; line-height: 1.8;">
+                            Conforme a avaliação ergonômica realizada através do método ${currentAssessmentData.method}, 
+                            foi identificado <strong>${currentAssessmentData.level}</strong> de desenvolvimento de lesões 
+                            musculoesqueléticas relacionadas ao trabalho. As recomendações apresentadas neste relatório 
+                            devem ser implementadas conforme o nível de prioridade indicado, visando a preservação da 
+                            saúde e segurança do trabalhador, em conformidade com as Normas Regulamentadoras aplicáveis, 
+                            especialmente a NR-17 (Ergonomia) e demais legislações pertinentes.
+                        </p>
+                    </div>
+
+                    <div class="report-signature">
+                        <div class="report-signature-line"></div>
+                        <p style="margin-top: 10px;"><strong>${responsavel}</strong></p>
+                        ${registro ? `<p>${registro}</p>` : ''}
+                        <p>Responsável Técnico</p>
+                    </div>
+
+                    <div class="no-print" style="text-align: center; margin-top: 40px; page-break-before: always;">
+                        <button class="btn btn-primary" onclick="window.print()">🖨️ IMPRIMIR RELATÓRIO</button>
+                        <button class="btn back-btn" onclick="closePrintReport()" style="margin-left: 15px;">❌ FECHAR</button>
+                    </div>
+                </div>
+            `;
+
+            // Exibir relatório
+            const printArea = document.getElementById('printReportArea');
+            printArea.innerHTML = reportHTML;
+            printArea.classList.add('active');
+            
+            // Ocultar modal e scroll para o relatório
+            closeReportModal();
+            setTimeout(() => {
+                printArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function closePrintReport() {
+            document.getElementById('printReportArea').classList.remove('active');
+            document.getElementById('printReportArea').innerHTML = '';
+        }
+
+        function getMethodologyDescription(method) {
+            const descriptions = {
+                'REBA': 'REBA (Rapid Entire Body Assessment) - Método desenvolvido por Hignett e McAtamney (2000) para avaliação rápida de posturas de trabalho que envolvem o corpo inteiro. O método divide o corpo em segmentos (Grupo A: pescoço, tronco e pernas; Grupo B: braços, antebraços e punhos) e atribui pontuações baseadas em ângulos posturais. A pontuação final varia de 1 a 15, indicando níveis de risco crescentes. É especialmente útil para avaliar posturas imprevisíveis, como no setor de saúde e serviços.',
+                
+                'RULA': 'RULA (Rapid Upper Limb Assessment) - Desenvolvido por McAtamney e Corlett (1993), é um método de avaliação rápida focado nos membros superiores do corpo. Avalia a exposição dos trabalhadores a fatores de risco que podem contribuir para distúrbios nos membros superiores. O método considera posturas, força, atividade muscular e aplicação de carga sobre os membros superiores. A pontuação final varia de 1 a 7, sendo particularmente útil para avaliar trabalhos repetitivos e estáticos.',
+                
+                'NIOSH': 'Equação NIOSH (National Institute for Occupational Safety and Health) - Metodologia publicada pelo NIOSH em 1981 e revisada em 1991, utilizada para avaliar tarefas de levantamento manual de cargas. A equação calcula o Limite de Peso Recomendado (LPR) através de seis multiplicadores: horizontal, vertical, distância, assimetria, frequência e qualidade da pega. O Índice de Levantamento (IL) é calculado dividindo-se o peso real da carga pelo LPR, indicando o nível de risco da tarefa.',
+                
+                'Checklist de Couto': 'Checklist de Couto - Método brasileiro desenvolvido pelo Prof. Hudson de Araújo Couto para avaliação simplificada do risco de desenvolvimento de DORT/LER (Distúrbios Osteomusculares Relacionados ao Trabalho / Lesões por Esforços Repetitivos). O método avalia sete fatores principais: repetitividade, força, postura de ombro/braço, postura de punho, postura de mão/dedos, fatores organizacionais e duração da exposição. É uma ferramenta prática e rápida para triagem ergonômica em ambientes industriais brasileiros.'
+            };
+
+            return descriptions[method] || 'Metodologia de avaliação ergonômica.';
+        }
+
+        // Fechar modal ao clicar fora dele
+        window.onclick = function(event) {
+            const modal = document.getElementById('reportModal');
+            if (event.target === modal) {
+                closeReportModal();
+            }
+        }
+    </script>
+</body>
+</html>
